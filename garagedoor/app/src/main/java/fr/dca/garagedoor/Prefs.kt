@@ -10,6 +10,7 @@ class Prefs(context: Context) {
 
     var merossEmail: String get() = str("meross_email"); set(v) = put("meross_email", v)
     var merossPassword: String get() = str("meross_pass"); set(v) = put("meross_pass", v)
+    var merossUserId: String get() = str("meross_userid"); set(v) = put("meross_userid", v)
     var merossKey: String get() = str("meross_key"); set(v) = put("meross_key", v)
     var merossDevicesJson: String get() = str("meross_devices"); set(v) = put("meross_devices", v)
 

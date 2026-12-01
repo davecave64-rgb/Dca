@@ -19,14 +19,16 @@ data class MerossDevice(
     val name: String,
     val ip: String,
     val garage: Boolean,
+    /** Serveur MQTT Meross de l'appareil (pilotage hors de la maison). */
+    val domain: String = "",
 ) {
     fun toJson(): JSONObject = JSONObject()
-        .put("uuid", uuid).put("name", name).put("ip", ip).put("garage", garage)
+        .put("uuid", uuid).put("name", name).put("ip", ip).put("garage", garage).put("domain", domain)
 
     companion object {
         fun fromJson(o: JSONObject) = MerossDevice(
             o.getString("uuid"), o.optString("name", "Meross"),
-            o.getString("ip"), o.optBoolean("garage", false),
+            o.optString("ip", ""), o.optBoolean("garage", false), o.optString("domain", ""),
         )
 
         fun listFromJson(s: String): List<MerossDevice> =
@@ -50,7 +52,7 @@ class MerossClient(private val prefs: Prefs) {
 
     // ---------------------------------------------------------------- compte
 
-    private data class CloudDevice(val uuid: String, val name: String, val type: String)
+    private data class CloudDevice(val uuid: String, val name: String, val type: String, val domain: String)
 
     /**
      * Connexion au compte + recherche des appareils sur le Wi-Fi.
@@ -63,21 +65,25 @@ class MerossClient(private val prefs: Prefs) {
         val (key, cloud) = loginAndList()
         prefs.merossKey = key
 
-        val found = discover(key, cloud)
-        prefs.merossDevicesJson = MerossDevice.listToJson(found)
-
-        return buildString {
-            if (found.isEmpty()) append("Aucun appareil Meross trouvé sur ce Wi-Fi.")
-            else {
-                append("${found.size} appareil(s) trouvé(s) :")
-                found.forEach { append("\n• ${it.name}" + if (it.garage) " (porte de garage)" else "") }
-            }
-            val missing = cloud.filter { c -> found.none { it.uuid == c.uuid } }
-            if (missing.isNotEmpty()) {
-                append("\nNon trouvé(s) sur le Wi-Fi :")
-                missing.forEach { append("\n• ${it.name}") }
-            }
+        // Sur le Wi-Fi de la maison, on note aussi l'adresse IP (pilotage local plus rapide)
+        val local = if (localPrefix() != null) runCatching { discover(key, cloud) }.getOrDefault(emptyList())
+                    else emptyList()
+        val all = cloud.map { c ->
+            val l = local.firstOrNull { it.uuid.equals(c.uuid, ignoreCase = true) }
+            MerossDevice(c.uuid, c.name, l?.ip ?: "",
+                l?.garage ?: c.type.lowercase().startsWith("msg"), c.domain)
         }
+        prefs.merossDevicesJson = MerossDevice.listToJson(all)
+
+        val garages = all.filter { it.garage }
+        return buildString {
+            if (garages.isEmpty()) append("Aucune porte de garage sur ce compte Meross.")
+            else garages.forEach {
+                append("• ${it.name}")
+                append(if (it.ip.isNotBlank()) " – Wi-Fi ${it.ip} + cloud" else " – cloud (pas vue sur ce Wi-Fi)")
+                append("\n")
+            }
+        }.trim()
     }
 
     private fun loginAndList(): Pair<String, List<CloudDevice>> {
@@ -105,6 +111,7 @@ class MerossClient(private val prefs: Prefs) {
         val data = cloudData(res)
         val token = data.getString("token")
         val key = data.getString("key")
+        prefs.merossUserId = data.optString("userid")
         data.optString("domain").takeIf { it.isNotBlank() }?.let {
             domain = if (it.startsWith("http")) it else "https://$it"
         }
@@ -115,7 +122,8 @@ class MerossClient(private val prefs: Prefs) {
             (0 until arr.length()).map {
                 val d = arr.getJSONObject(it)
                 CloudDevice(d.getString("uuid"), d.optString("devName", "Meross"),
-                    d.optString("deviceType", ""))
+                    d.optString("deviceType", ""),
+                    d.optString("domain").ifBlank { d.optString("reservedDomain") })
             }
         } finally {
             // On rend le jeton tout de suite : Meross bloque les comptes qui en accumulent
@@ -186,8 +194,7 @@ class MerossClient(private val prefs: Prefs) {
 
     private fun localPrefix(): String? {
         val ifaces = NetworkInterface.getNetworkInterfaces()?.toList() ?: return null
-        val candidates = ifaces.filter { it.isUp && !it.isLoopback }
-            .sortedByDescending { it.name.startsWith("wlan") }
+        val candidates = ifaces.filter { it.isUp && !it.isLoopback && it.name.startsWith("wlan") }
         for (nif in candidates) for (addr in nif.inetAddresses.toList()) {
             if (addr is Inet4Address && addr.isSiteLocalAddress)
                 return addr.hostAddress?.substringBeforeLast('.')
@@ -231,50 +238,61 @@ class MerossClient(private val prefs: Prefs) {
 
     private fun key(): String = prefs.merossKey.ifBlank { throw IOException("Lance la recherche Meross dans ⚙") }
 
-    /** Lampe/prise : allumée ? Porte de garage : ouverte ? */
-    fun isOn(d: MerossDevice): Boolean {
-        val digest = try {
-            call(d.ip, key(), "GET", "Appliance.System.All", JSONObject())
-                .getJSONObject("all").getJSONObject("digest")
-        } catch (e: IOException) {
-            throw IOException(e.message?.takeIf { it == "clé refusée" } ?: "injoignable")
-        } catch (e: Exception) {
-            throw IOException("injoignable")
+    /**
+     * Envoie un message à l'appareil : en direct sur le Wi-Fi si possible,
+     * sinon par le cloud Meross (MQTT), ce qui marche de partout.
+     */
+    private fun request(d: MerossDevice, method: String, namespace: String, payload: JSONObject): JSONObject {
+        val key = key()
+        val now = System.currentTimeMillis()
+        if (d.ip.isNotBlank() && now > localBlockedUntil) {
+            try {
+                return call(d.ip, key, method, namespace, payload, 800, 3_000).also { lastRoute = "Wi-Fi maison" }
+            } catch (e: IOException) {
+                if (e.message == "clé refusée") throw e
+                localBlockedUntil = now + 60_000   // hors Wi-Fi : on passe par le cloud pendant 1 min
+            } catch (e: Exception) {
+                localBlockedUntil = now + 60_000
+            }
         }
+        if (prefs.merossUserId.isBlank() || d.domain.isBlank())
+            throw IOException("Relance la recherche dans ⚙ pour activer le pilotage à distance")
+        return MerossCloud.request(prefs.merossUserId, key, d.domain, d.uuid, method, namespace, payload)
+            .also { lastRoute = "cloud Meross" }
+    }
+
+    /** Porte de garage : ouverte ? */
+    fun isOn(d: MerossDevice): Boolean {
+        val all = request(d, "GET", "Appliance.System.All", JSONObject()).getJSONObject("all")
+        val digest = all.getJSONObject("digest")
         if (d.garage) {
             val doors = digest.optJSONArray("garageDoor") ?: throw IOException("état inconnu")
             return doors.getJSONObject(0).optInt("open", 0) == 1
         }
         val tx = digest.opt("togglex")
         return when (tx) {
-            is JSONArray -> {
-                val ch0 = (0 until tx.length()).map { tx.getJSONObject(it) }
-                    .firstOrNull { it.optInt("channel", 0) == 0 } ?: tx.getJSONObject(0)
-                ch0.optInt("onoff", 0) == 1
-            }
+            is JSONArray -> (0 until tx.length()).map { tx.getJSONObject(it) }
+                .firstOrNull { it.optInt("channel", 0) == 0 }?.optInt("onoff", 0) == 1
             is JSONObject -> tx.optInt("onoff", 0) == 1
             else -> throw IOException("état inconnu")
         }
     }
 
-    /** Lampe/prise : allumer/éteindre. Porte de garage : ouvrir (true) / fermer (false). */
+    /** Porte de garage : ouvrir (true) / fermer (false). */
     fun set(d: MerossDevice, on: Boolean) {
-        try {
-            if (d.garage) {
-                call(d.ip, key(), "SET", "Appliance.GarageDoor.State", JSONObject().put("state",
-                    JSONObject().put("channel", 0).put("open", if (on) 1 else 0).put("uuid", d.uuid)))
-            } else {
-                call(d.ip, key(), "SET", "Appliance.Control.ToggleX", JSONObject().put("togglex",
-                    JSONObject().put("channel", 0).put("onoff", if (on) 1 else 0)))
-            }
-        } catch (e: IOException) {
-            throw IOException(e.message?.takeIf { it == "clé refusée" } ?: "injoignable")
-        } catch (e: Exception) {
-            throw IOException("injoignable")
+        if (d.garage) {
+            request(d, "SET", "Appliance.GarageDoor.State", JSONObject().put("state",
+                JSONObject().put("channel", 0).put("open", if (on) 1 else 0).put("uuid", d.uuid)))
+        } else {
+            request(d, "SET", "Appliance.Control.ToggleX", JSONObject().put("togglex",
+                JSONObject().put("channel", 0).put("onoff", if (on) 1 else 0)))
         }
     }
 
     companion object {
+        @Volatile private var localBlockedUntil = 0L
+        /** Dernier chemin utilisé : "Wi-Fi maison" ou "cloud Meross". */
+        @Volatile var lastRoute: String = ""
         private const val SECRET = "23x17ahWarFH6w29"
         private val rnd = SecureRandom()
         private const val ALNUM = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"

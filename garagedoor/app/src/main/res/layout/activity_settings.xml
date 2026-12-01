@@ -22,7 +22,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:alpha="0.7"
-            android:text="Le compte sert une seule fois à récupérer la clé et ta porte de garage. Ensuite tout passe en direct par le Wi-Fi de la maison. Lance la recherche quand tu es chez toi."
+            android:text="La porte se pilote de partout via le cloud Meross, et en direct (plus rapide) quand tu es sur le Wi-Fi de la maison. Lance de préférence la recherche chez toi pour activer aussi le pilotage direct."
             android:textSize="13sp" />
 
         <EditText

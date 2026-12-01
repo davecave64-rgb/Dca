@@ -66,12 +66,13 @@ class MainActivity : Activity() {
     override fun onPause() {
         super.onPause()
         handler.removeCallbacks(tick)
+        pool.execute { MerossCloud.disconnect() }
     }
 
     override fun onDestroy() {
         super.onDestroy()
         handler.removeCallbacksAndMessages(null)
-        pool.shutdownNow()
+        pool.shutdown()
     }
 
     private fun refresh() {
@@ -138,9 +139,9 @@ class MainActivity : Activity() {
         doorBtn.text = "🚪\n$label"
         (doorBtn.background.mutate() as? GradientDrawable)?.setColor(Color.parseColor(color))
         val time = SimpleDateFormat("HH:mm:ss", Locale.FRANCE).format(Date())
-        status.text = if (error != null)
-            "Pilotage par le Wi-Fi de la maison uniquement.\nMàJ $time"
-        else "Toucher le bouton pour ouvrir / fermer\nMàJ $time"
+        val via = MerossClient.lastRoute.takeIf { it.isNotBlank() }?.let { " · via $it" } ?: ""
+        status.text = if (error != null) "Vérifie ta connexion Internet.\nMàJ $time"
+        else "Toucher le bouton pour ouvrir / fermer\nMàJ $time$via"
     }
 
     companion object {

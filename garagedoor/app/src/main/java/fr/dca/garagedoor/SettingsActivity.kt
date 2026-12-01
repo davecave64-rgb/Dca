@@ -26,7 +26,7 @@ class SettingsActivity : Activity() {
             prefs.merossEmail = email.text.toString().trim()
             prefs.merossPassword = password.text.toString()
             scan.isEnabled = false
-            result.text = "Connexion au compte puis recherche sur le Wi-Fi… (environ 15 s)"
+            result.text = "Connexion au compte Meross… (jusqu'à 15 s)"
             Thread {
                 val r = runCatching { MerossClient(prefs).setup() }
                 runOnUiThread {

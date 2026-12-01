@@ -50,8 +50,11 @@ class GarageCarScreen(ctx: CarContext) : Screen(ctx), DefaultLifecycleObserver {
     init { lifecycle.addObserver(this) }
 
     override fun onStart(owner: LifecycleOwner) { handler.removeCallbacks(tick); handler.post(tick) }
-    override fun onStop(owner: LifecycleOwner) { handler.removeCallbacks(tick) }
-    override fun onDestroy(owner: LifecycleOwner) { handler.removeCallbacksAndMessages(null); pool.shutdownNow() }
+    override fun onStop(owner: LifecycleOwner) {
+        handler.removeCallbacks(tick)
+        pool.execute { MerossCloud.disconnect() }
+    }
+    override fun onDestroy(owner: LifecycleOwner) { handler.removeCallbacksAndMessages(null); pool.shutdown() }
 
     private fun refresh() {
         val d = prefs.garage ?: return
@@ -103,7 +106,7 @@ class GarageCarScreen(ctx: CarContext) : Screen(ctx), DefaultLifecycleObserver {
         val moving = System.currentTimeMillis() < movingUntil
         val message = when {
             moving -> "La porte est en mouvement…"
-            error != null -> "Porte injoignable ($error).\nIl faut être sur le Wi-Fi de la maison."
+            error != null -> "Porte injoignable ($error)."
             isOpen == true -> "La porte est OUVERTE"
             isOpen == false -> "La porte est FERMÉE"
             else -> "Lecture de l'état…"
