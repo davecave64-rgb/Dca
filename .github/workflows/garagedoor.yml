@@ -1,0 +1,50 @@
+name: Build GarageDoor
+on:
+  push:
+    paths:
+      - "garagedoor/**"
+      - ".github/workflows/garagedoor.yml"
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: garagedoor
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: Clé de signature fixe (secret DEBUG_KEYSTORE_B64)
+        env:
+          KS: ${{ secrets.DEBUG_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS" ]; then
+            echo "$KS" | base64 -d > "$RUNNER_TEMP/ecosolar.keystore"
+            echo "ECOSOLAR_KEYSTORE=$RUNNER_TEMP/ecosolar.keystore" >> "$GITHUB_ENV"
+            echo "Clé de signature fixe utilisée."
+          else
+            echo "::warning::Secret DEBUG_KEYSTORE_B64 absent : clé aléatoire."
+          fi
+      - name: Compiler l'APK (3 essais si Maven Central sature)
+        run: |
+          for i in 1 2 3; do
+            gradle assembleDebug --no-daemon \
+              -Dorg.gradle.internal.repository.max.retries=5 \
+              -Dorg.gradle.internal.repository.initial.backoff=2000 && exit 0
+            echo "Essai $i échoué, nouvelle tentative dans 60 s…"; sleep 60
+          done
+          exit 1
+      - name: Empreinte de la signature de l'APK
+        run: |
+          AS=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
+          "$AS" verify --print-certs app/build/outputs/apk/debug/app-debug.apk | grep -i "SHA-256"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GarageDoor-apk
+          path: garagedoor/app/build/outputs/apk/debug/app-debug.apk
