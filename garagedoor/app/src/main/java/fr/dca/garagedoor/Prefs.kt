@@ -3,6 +3,8 @@ package fr.dca.garagedoor
 import android.content.Context
 
 class Prefs(context: Context) {
+    init { MerossClient.appContext = context.applicationContext }
+
     private val sp = context.getSharedPreferences("garagedoor", Context.MODE_PRIVATE)
 
     private fun str(key: String) = sp.getString(key, "") ?: ""

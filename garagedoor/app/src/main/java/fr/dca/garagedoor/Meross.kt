@@ -267,7 +267,10 @@ class MerossClient(private val prefs: Prefs) {
         val digest = all.getJSONObject("digest")
         if (d.garage) {
             val doors = digest.optJSONArray("garageDoor") ?: throw IOException("état inconnu")
-            return doors.getJSONObject(0).optInt("open", 0) == 1
+            val door = doors.getJSONObject(0)
+            val open = door.optInt("open", 0) == 1
+            appContext?.let { GarageLog.record(it, open, door.optLong("lmTime", 0L).takeIf { s -> s > 0 }) }
+            return open
         }
         val tx = digest.opt("togglex")
         return when (tx) {
@@ -291,6 +294,8 @@ class MerossClient(private val prefs: Prefs) {
 
     companion object {
         @Volatile private var localBlockedUntil = 0L
+        /** Pour le journal des événements (renseigné au démarrage de l'appli). */
+        @Volatile var appContext: android.content.Context? = null
         /** Dernier chemin utilisé : "Wi-Fi maison" ou "cloud Meross". */
         @Volatile var lastRoute: String = ""
         private const val SECRET = "23x17ahWarFH6w29"

@@ -45,6 +45,7 @@ class MainActivity : Activity() {
         findViewById<android.view.View>(R.id.btn_settings).setOnClickListener {
             startActivity(Intent(this, SettingsActivity::class.java))
         }
+        GarageWorker.schedule(this)
         // Premier lancement : on ouvre directement les réglages
         if (savedInstanceState == null && prefs.garage == null) {
             startActivity(Intent(this, SettingsActivity::class.java))
@@ -59,6 +60,7 @@ class MainActivity : Activity() {
             return
         }
         findViewById<TextView>(R.id.title).text = prefs.garage?.name?.uppercase(Locale.FRANCE) ?: "PORTE DE GARAGE"
+        renderEvents()
         handler.removeCallbacks(tick)
         handler.post(tick)
     }
@@ -139,9 +141,18 @@ class MainActivity : Activity() {
         doorBtn.text = "🚪\n$label"
         (doorBtn.background.mutate() as? GradientDrawable)?.setColor(Color.parseColor(color))
         val time = SimpleDateFormat("HH:mm:ss", Locale.FRANCE).format(Date())
+        renderEvents()
         val via = MerossClient.lastRoute.takeIf { it.isNotBlank() }?.let { " · via $it" } ?: ""
         status.text = if (error != null) "Vérifie ta connexion Internet.\nMàJ $time"
         else "Toucher le bouton pour ouvrir / fermer\nMàJ $time$via"
+    }
+
+    /** Les 5 derniers changements d'état, le plus récent en haut. */
+    private fun renderEvents() {
+        val list = GarageLog.all(this).take(5)
+        findViewById<TextView>(R.id.events).text =
+            if (list.isEmpty()) "Aucun événement pour l'instant"
+            else list.joinToString("\n") { GarageLog.format(it) }
     }
 
     companion object {

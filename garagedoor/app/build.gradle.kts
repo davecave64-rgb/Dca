@@ -11,8 +11,8 @@ android {
         applicationId = "fr.dca.garagedoor"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 3
+        versionName = "1.2"
     }
 
     // Même clé de signature fixe qu'EcoSolar : les mises à jour gardent les réglages.
@@ -44,4 +44,6 @@ dependencies {
     implementation("androidx.car.app:app:1.4.0")
     // MQTT (pilotage par le cloud Meross)
     implementation("org.eclipse.paho:org.eclipse.paho.client.mqttv3:1.2.5")
+    // tâche de fond (journal des ouvertures)
+    implementation("androidx.work:work-runtime:2.9.1")
 }

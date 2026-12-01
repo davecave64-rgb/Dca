@@ -24,9 +24,9 @@
 
         <Button
             android:id="@+id/door_btn"
-            android:layout_width="260dp"
-            android:layout_height="260dp"
-            android:layout_marginTop="32dp"
+            android:layout_width="230dp"
+            android:layout_height="230dp"
+            android:layout_marginTop="24dp"
             android:background="@drawable/btn_round"
             android:text="🚪\n…"
             android:textAllCaps="false"
@@ -38,10 +38,30 @@
             android:id="@+id/status"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="32dp"
+            android:layout_marginTop="20dp"
             android:gravity="center"
             android:textColor="#B0FFFFFF"
             android:textSize="14sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:letterSpacing="0.15"
+            android:text="DERNIERS ÉVÉNEMENTS"
+            android:textColor="#80FFFFFF"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/events"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:lineSpacingExtra="6dp"
+            android:text="Aucun événement pour l'instant"
+            android:textColor="#E0FFFFFF"
+            android:textSize="16sp" />
     </LinearLayout>
 
     <ImageButton
