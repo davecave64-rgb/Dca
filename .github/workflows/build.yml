@@ -391,6 +391,17 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
+      - name: Clé de signature fixe (secret DEBUG_KEYSTORE_B64)
+        env:
+          KS: ${{ secrets.DEBUG_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS" ]; then
+            mkdir -p ~/.android
+            echo "$KS" | base64 -d > ~/.android/debug.keystore
+            echo "Clé de signature fixe utilisée : les mises à jour gardent les réglages."
+          else
+            echo "::warning::Secret DEBUG_KEYSTORE_B64 absent : clé aléatoire, il faudra désinstaller avant chaque mise à jour."
+          fi
       - name: Compiler l'APK (3 essais si Maven Central sature)
         run: |
           for i in 1 2 3; do
