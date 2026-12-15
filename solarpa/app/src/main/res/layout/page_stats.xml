@@ -6,11 +6,20 @@
     android:orientation="vertical"
     android:padding="10dp">
 
+    <!-- Courbe de la journée (Ecojoko) -->
+    <fr.solarpa.app.LineChartView
+        android:id="@+id/day_curve"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="@drawable/card_chart" />
+
     <!-- Consommation des 10 derniers jours (Ecojoko) -->
     <fr.solarpa.app.BarChartView
         android:id="@+id/chart"
         android:layout_width="match_parent"
         android:layout_height="0dp"
+        android:layout_marginTop="10dp"
         android:layout_weight="1"
         android:background="@drawable/card_chart" />
 

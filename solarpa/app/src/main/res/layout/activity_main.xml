@@ -26,6 +26,42 @@
         <TextView style="@style/Help" android:layout_marginTop="12dp"
             android:text="Les couleurs Tempo viennent d'un service public gratuit, rien à régler." />
 
+        <TextView style="@style/Section" android:text="Meross (facultatif, Wi-Fi maison)" />
+        <TextView style="@style/Help"
+            android:text="Le compte Meross sert une seule fois à récupérer la clé et le nom des appareils. Ensuite tout se pilote en direct sur le Wi-Fi de la maison. Lance la recherche depuis la maison." />
+        <EditText android:id="@+id/meross_email" style="@style/Field"
+            android:hint="E-mail du compte Meross" android:inputType="textEmailAddress" />
+        <EditText android:id="@+id/meross_pass" style="@style/Field"
+            android:hint="Mot de passe Meross" android:inputType="textPassword" />
+        <Button android:id="@+id/btn_meross_scan" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:text="Rechercher les appareils Meross" />
+        <TextView android:id="@+id/meross_result" style="@style/Help" android:alpha="1"
+            android:textSize="14sp" />
+
+        <TextView style="@style/Section" android:text="Smart Life (facultatif)" />
+        <TextView style="@style/Help"
+            android:text="Clés du projet cloud sur platform.tuya.com (onglet Overview), relié au compte Smart Life. Région : eu = Central Europe (par défaut), eu-west = Western Europe." />
+        <EditText android:id="@+id/tuya_id" style="@style/Field"
+            android:hint="Access ID / Client ID" android:inputType="textNoSuggestions" />
+        <EditText android:id="@+id/tuya_secret" style="@style/Field"
+            android:hint="Access Secret / Client Secret" android:inputType="textPassword" />
+        <EditText android:id="@+id/tuya_region" style="@style/Field"
+            android:hint="Région (eu)" android:inputType="textNoSuggestions" />
+        <Button android:id="@+id/btn_tuya_scan" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:text="Rechercher les lampes Smart Life" />
+        <TextView android:id="@+id/tuya_result" style="@style/Help" android:alpha="1"
+            android:textSize="14sp" />
+
+        <TextView style="@style/Section" android:text="WiZ (facultatif, Wi-Fi maison)" />
+        <TextView style="@style/Help"
+            android:text="Aucun compte : les lampes WiZ sont trouvées directement sur le Wi-Fi de la maison. Dans l'appli WiZ, active « Autoriser la communication locale » (Paramètres › Sécurité). Les noms ne sont pas transmis : écris-les ci-dessous dans l'ordre de la liste trouvée." />
+        <EditText android:id="@+id/wiz_names" style="@style/Field"
+            android:hint="Noms, séparés par des virgules (ex. Salon, Cuisine)" android:inputType="textCapSentences" />
+        <Button android:id="@+id/btn_wiz_scan" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:text="Rechercher les lampes WiZ" />
+        <TextView android:id="@+id/wiz_result" style="@style/Help" android:alpha="1"
+            android:textSize="14sp" />
+
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="16dp" android:orientation="horizontal">
             <Button android:id="@+id/btn_test" android:layout_width="0dp"

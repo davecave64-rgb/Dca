@@ -10,10 +10,10 @@
         android:orientation="vertical"
         android:padding="10dp">
 
-        <!-- ============ En haut : Tempo aujourd'hui | demain ============ -->
+        <!-- ============ En haut : Tempo aujourd'hui | demain (compact) ============ -->
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="72dp"
+            android:layout_height="46dp"
             android:baselineAligned="false"
             android:orientation="horizontal">
 
@@ -31,7 +31,7 @@
                     android:layout_height="wrap_content"
                     android:text="TEMPO AUJOURD'HUI"
                     android:textColor="#CCFFFFFF"
-                    android:textSize="12sp" />
+                    android:textSize="10sp" />
 
                 <TextView
                     android:id="@+id/tempo_today_value"
@@ -40,7 +40,7 @@
                     android:letterSpacing="0.1"
                     android:text="…"
                     android:textColor="#FFFFFF"
-                    android:textSize="24sp"
+                    android:textSize="18sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
@@ -48,7 +48,7 @@
                 android:id="@+id/tempo_tomorrow_box"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:layout_marginStart="10dp"
+                android:layout_marginStart="8dp"
                 android:layout_weight="1"
                 android:background="@drawable/tile_tempo"
                 android:gravity="center"
@@ -59,7 +59,7 @@
                     android:layout_height="wrap_content"
                     android:text="TEMPO DEMAIN"
                     android:textColor="#CCFFFFFF"
-                    android:textSize="12sp" />
+                    android:textSize="10sp" />
 
                 <TextView
                     android:id="@+id/tempo_tomorrow_value"
@@ -68,117 +68,280 @@
                     android:letterSpacing="0.1"
                     android:text="…"
                     android:textColor="#FFFFFF"
-                    android:textSize="24sp"
+                    android:textSize="18sp"
                     android:textStyle="bold" />
             </LinearLayout>
         </LinearLayout>
 
-        <!-- ============ Consommation de la maison (Ecojoko) ============ -->
+        <!-- ============ Consommation de la maison (Ecojoko, compact) ============ -->
         <LinearLayout
             android:id="@+id/eco_card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="8dp"
             android:background="@drawable/card_eco"
-            android:gravity="center"
             android:orientation="vertical"
-            android:paddingHorizontal="10dp"
-            android:paddingVertical="10dp">
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="6dp">
 
             <LinearLayout
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
                 <ImageButton
                     android:id="@+id/eco_app"
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
-                    android:layout_marginEnd="10dp"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:layout_marginEnd="8dp"
                     android:background="?android:attr/selectableItemBackgroundBorderless"
                     android:contentDescription="Ouvrir l'appli Ecojoko"
                     android:padding="1dp"
                     android:scaleType="fitCenter"
                     android:visibility="gone" />
 
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:letterSpacing="0.15"
+                        android:text="ECOJOKO"
+                        android:textColor="#5FD9BE"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/eco_label"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Consommation de la maison"
+                        android:textColor="#D0FFFFFF"
+                        android:textSize="14sp" />
+                </LinearLayout>
+
                 <TextView
+                    android:id="@+id/eco_value"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:letterSpacing="0.15"
-                    android:text="ECOJOKO"
-                    android:textColor="#5FD9BE"
-                    android:textSize="15sp"
+                    android:maxLines="1"
+                    android:text="—"
+                    android:textColor="#FFFFFF"
+                    android:textSize="32sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
             <TextView
-                android:id="@+id/eco_label"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="Consommation de la maison"
-                android:textColor="#D0FFFFFF"
-                android:textSize="18sp" />
-
-            <TextView
-                android:id="@+id/eco_value"
-                android:layout_width="match_parent"
-                android:layout_height="72dp"
-                android:autoSizeMaxTextSize="60sp"
-                android:autoSizeMinTextSize="24sp"
-                android:autoSizeTextType="uniform"
-                android:gravity="center"
-                android:maxLines="1"
-                android:text="—"
-                android:textColor="#FFFFFF"
-                android:textStyle="bold" />
-
-            <TextView
                 android:id="@+id/eco_today"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center"
+                android:layout_marginTop="2dp"
                 android:textColor="#FFC27A"
-                android:textSize="19sp"
+                android:textSize="15sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/eco_surplus"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:gravity="center"
                 android:textColor="#5BE38A"
-                android:textSize="17sp"
+                android:textSize="14sp"
                 android:textStyle="bold"
                 android:visibility="gone" />
 
             <TextView
                 android:id="@+id/updated"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
                 android:text="Toucher pour actualiser"
                 android:textColor="#70FFFFFF"
-                android:textSize="12sp" />
+                android:textSize="11sp" />
         </LinearLayout>
 
-        <!-- ============ Courbe de la journée (Ecojoko) ============ -->
-        <fr.solarpa.app.LineChartView
-            android:id="@+id/day_curve"
+        <!-- ============ Appareils : Meross, Smart Life, WiZ ============ -->
+        <ScrollView
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_marginTop="10dp"
             android:layout_weight="1"
-            android:background="@drawable/card_chart" />
+            android:layout_marginTop="8dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingBottom="48dp">
+
+                <!-- Meross -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/card_meross"
+                    android:orientation="vertical"
+                    android:padding="6dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:orientation="horizontal">
+
+                        <ImageButton
+                            android:id="@+id/meross_app"
+                            android:layout_width="30dp"
+                            android:layout_height="30dp"
+                            android:layout_marginEnd="8dp"
+                            android:background="?android:attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="Ouvrir l'appli Meross"
+                            android:padding="1dp"
+                            android:scaleType="fitCenter"
+                            android:visibility="gone" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:letterSpacing="0.15"
+                            android:text="MEROSS"
+                            android:textColor="#FFC46B"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/meross_list"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+
+                    <TextView
+                        android:id="@+id/meross_hint"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center"
+                        android:text="Pas encore configuré : ⚙ › Rechercher les appareils Meross"
+                        android:textColor="#90FFFFFF"
+                        android:textSize="13sp" />
+                </LinearLayout>
+
+                <!-- Smart Life -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/card_smartlife"
+                    android:orientation="vertical"
+                    android:padding="6dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:orientation="horizontal">
+
+                        <ImageButton
+                            android:id="@+id/smartlife_app"
+                            android:layout_width="30dp"
+                            android:layout_height="30dp"
+                            android:layout_marginEnd="8dp"
+                            android:background="?android:attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="Ouvrir l'appli Smart Life"
+                            android:padding="1dp"
+                            android:scaleType="fitCenter"
+                            android:visibility="gone" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:letterSpacing="0.15"
+                            android:text="SMART LIFE"
+                            android:textColor="#7FDDF2"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/smartlife_list"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+
+                    <TextView
+                        android:id="@+id/smartlife_hint"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center"
+                        android:text="Pas encore configuré : ⚙ › Rechercher les lampes Smart Life"
+                        android:textColor="#90FFFFFF"
+                        android:textSize="13sp" />
+                </LinearLayout>
+
+                <!-- WiZ -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/card_wiz"
+                    android:orientation="vertical"
+                    android:padding="6dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:orientation="horizontal">
+
+                        <ImageButton
+                            android:id="@+id/wiz_app"
+                            android:layout_width="30dp"
+                            android:layout_height="30dp"
+                            android:layout_marginEnd="8dp"
+                            android:background="?android:attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="Ouvrir l'appli WiZ"
+                            android:padding="1dp"
+                            android:scaleType="fitCenter"
+                            android:visibility="gone" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:letterSpacing="0.15"
+                            android:text="WIZ"
+                            android:textColor="#B9A6FF"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/wiz_list"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+
+                    <TextView
+                        android:id="@+id/wiz_hint"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center"
+                        android:text="Pas encore configuré : ⚙ › Rechercher les lampes WiZ"
+                        android:textColor="#90FFFFFF"
+                        android:textSize="13sp" />
+                </LinearLayout>
+            </LinearLayout>
+        </ScrollView>
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="4dp"
             android:gravity="center"
-            android:text="Glisse vers la gauche pour l'historique ›"
+            android:text="Glisse vers la gauche pour les graphiques ›"
             android:textColor="#55FFFFFF"
             android:textSize="12sp" />
     </LinearLayout>

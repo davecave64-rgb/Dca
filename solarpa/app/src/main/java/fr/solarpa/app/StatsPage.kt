@@ -7,7 +7,7 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-/** Deuxième écran : consommation des 10 derniers jours et coût des 12 derniers mois (Ecojoko). */
+/** Deuxième écran : courbe du jour, consommation des 10 derniers jours et coût des 12 derniers mois (Ecojoko). */
 class StatsPage(private val activity: Activity, private val prefs: Prefs) {
 
     private val chart: BarChartView = activity.findViewById<BarChartView>(R.id.chart).apply {
@@ -23,6 +23,13 @@ class StatsPage(private val activity: Activity, private val prefs: Prefs) {
         colorA = Color.parseColor("#5FD9BE")
     }
     private val note: TextView = activity.findViewById(R.id.stats_note)
+    private val dayCurve: LineChartView = activity.findViewById(R.id.day_curve)
+
+    /** Courbe du jour : chargée par le premier écran (qui en tire aussi le total du jour). */
+    fun showCurve(r: Result<EcojokoClient.DayCurve>) {
+        r.onSuccess { dayCurve.setData(it) }
+            .onFailure { dayCurve.setMessage("Courbe indisponible : ${it.message}") }
+    }
     @Volatile private var loading = false
     private var loadedAt = 0L
 
