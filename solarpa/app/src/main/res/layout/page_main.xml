@@ -144,6 +144,17 @@
                 android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/eco_surplus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:gravity="center"
+                android:textColor="#5BE38A"
+                android:textSize="17sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+
+            <TextView
                 android:id="@+id/updated"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"

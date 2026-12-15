@@ -131,7 +131,9 @@ class DashboardActivity : Activity() {
         Thread {
             val eco = EcojokoClient(prefs)
             val curve = runCatching { eco.dayCurve() }
-            val kwh = curve.getOrNull()?.kwh ?: runCatching { eco.today().kwh }.getOrNull()
+            val day = runCatching { eco.today() }.getOrNull()
+            val kwh = curve.getOrNull()?.kwh ?: day?.kwh
+            val surplus = day?.surplusKwh
             runOnUiThread {
                 dayBusy = false
                 if (isFinishing || isDestroyed) return@runOnUiThread
@@ -142,6 +144,13 @@ class DashboardActivity : Activity() {
                     kwh == null -> ""
                     cost != null && cost > 0 -> "Aujourd'hui : ${Fmt.kwh(kwh)} · ${Fmt.euros(cost)}"
                     else -> "Aujourd'hui : ${Fmt.kwh(kwh)}"
+                }
+                // Surplus solaire du jour (Ecojoko ne le donne que si la maison produit)
+                findViewById<TextView>(R.id.eco_surplus).apply {
+                    if (surplus != null) {
+                        text = "☀ Renvoyé au réseau aujourd'hui : ${Fmt.kwh(surplus)}"
+                        visibility = View.VISIBLE
+                    } else visibility = View.GONE
                 }
             }
         }.start()
