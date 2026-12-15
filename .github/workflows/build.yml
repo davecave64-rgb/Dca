@@ -4,6 +4,8 @@ on:
     paths-ignore:
       - "garagedoor/**"
       - ".github/workflows/garagedoor.yml"
+      - "solarpa/**"
+      - ".github/workflows/solarpa.yml"
   workflow_dispatch:
 jobs:
   build:

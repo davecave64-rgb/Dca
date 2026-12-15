@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Deux pages côte à côte : glisser vers la gauche / la droite -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0B0F14"
+    android:fitsSystemWindows="true">
+
+    <fr.solarpa.app.SwipePager
+        android:id="@+id/pager"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <include layout="@layout/page_main"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <include layout="@layout/page_stats"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+    </fr.solarpa.app.SwipePager>
+</FrameLayout>

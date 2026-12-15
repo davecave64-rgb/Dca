@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0B0F14"
+    android:orientation="vertical"
+    android:padding="10dp">
+
+    <!-- Consommation des 10 derniers jours (Ecojoko) -->
+    <fr.solarpa.app.BarChartView
+        android:id="@+id/chart"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="@drawable/card_chart" />
+
+    <!-- Coût des 12 derniers mois (Ecojoko) -->
+    <fr.solarpa.app.BarChartView
+        android:id="@+id/month_cost"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="10dp"
+        android:layout_weight="1"
+        android:background="@drawable/card_chart" />
+
+    <TextView
+        android:id="@+id/stats_note"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:gravity="center"
+        android:text="‹ Glisse vers la droite pour revenir"
+        android:textColor="#55FFFFFF"
+        android:textSize="12sp" />
+</LinearLayout>
