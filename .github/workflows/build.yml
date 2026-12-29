@@ -7,6 +7,8 @@ on:
       - "solarpa/**"
       - ".github/workflows/solarpa.yml"
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -594,3 +596,11 @@ jobs:
         with:
           name: EcoSolarWidget-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+      - name: Publier l'APK en téléchargement direct
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk EcoSolar-3.7.apk
+          gh release create ecosolar-3.7 EcoSolar-3.7.apk -R "$GITHUB_REPOSITORY" \
+            --target 0c843692679e063c2b1d9806db9dc22acead21e9 \
+            --title "EcoSolar 3.7" --notes "Météo animée à gauche du bouton Govee, ville réglable dans les réglages."
