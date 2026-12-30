@@ -7,6 +7,8 @@ on:
       - "solarpa/**"
       - ".github/workflows/solarpa.yml"
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -599,3 +601,11 @@ jobs:
         with:
           name: EcoSolarWidget-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+      - name: Publier l'APK en téléchargement direct
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk EcoSolar-3.8.apk
+          gh release create ecosolar-3.8 EcoSolar-3.8.apk -R "$GITHUB_REPOSITORY" \
+            --target 5611f6687bd18e26afd4cae029a2e302c8a69e29 \
+            --title "EcoSolar 3.8" --notes "Coût instantané en €/h dans la carte Ecojoko, à côté des kWh du jour. Prix Tempo réglables dans les réglages."
