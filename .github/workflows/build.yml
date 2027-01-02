@@ -7,6 +7,8 @@ on:
       - "solarpa/**"
       - ".github/workflows/solarpa.yml"
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -967,3 +969,11 @@ jobs:
         with:
           name: EcoSolarWidget-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+      - name: Publier l'APK en téléchargement direct
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk EcoSolar-3.10.apk
+          gh release create ecosolar-3.10 EcoSolar-3.10.apk -R "$GITHUB_REPOSITORY" \
+            --target 2e1fa2a4f93e3f29e0b6d12b0349e9c23a346c42 \
+            --title "EcoSolar 3.10" --notes "Peugeot e-2008 lue dans Home Assistant (intégration Stellantis Vehicles), à la place de psa_car_controller."
